@@ -29,4 +29,12 @@ export {
   type ScreenSelection,
 } from './select';
 export { chooseScreenFeed, readScreenFeed } from './read';
-export { EVENT_IMAGE_HOST, EVENT_IMAGE_PATH_PREFIX, EVENT_IMAGE_REMOTE_PATTERN, isAllowedEventImageUrl } from './image-host.js';
+export {
+  EVENT_IMAGE_BASE_URLS_ENV,
+  EVENT_IMAGE_HOST,
+  EVENT_IMAGE_PATH_PREFIX,
+  EVENT_IMAGE_REMOTE_PATTERN,
+  eventImageOrigins,
+  eventImageRemotePatterns,
+  isAllowedEventImageUrl,
+} from './image-host.js';

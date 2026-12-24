@@ -13,4 +13,15 @@ export interface EventImageRemotePattern {
 
 export declare const EVENT_IMAGE_REMOTE_PATTERN: EventImageRemotePattern;
 
-export declare function isAllowedEventImageUrl(value: unknown): value is string;
+/** `EVENT_IMAGE_BASE_URLS`: more places event images may come from, comma-separated. */
+export declare const EVENT_IMAGE_BASE_URLS_ENV: string;
+
+type EventImageEnv = Readonly<Record<string, string | undefined>>;
+
+/** Defaults to process.env. Throws when the setting is malformed. */
+export declare function eventImageRemotePatterns(env?: EventImageEnv): EventImageRemotePattern[];
+
+/** Defaults to process.env. Throws when the setting is malformed. */
+export declare function eventImageOrigins(env?: EventImageEnv): string[];
+
+export declare function isAllowedEventImageUrl(value: unknown, env?: EventImageEnv): value is string;
