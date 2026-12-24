@@ -9,7 +9,7 @@ Next.js 16, React 19, Tailwind CSS 4, Node 24.
 **1. `package.json`**
 
 ```json
-"@anchor-nights/kit": "github:peterjpitcher/OJ-AnchorNights-kit#v2.1.0"
+"@anchor-nights/kit": "github:peterjpitcher/OJ-AnchorNights-kit#v2.2.0"
 ```
 
 The kit expects `react` and `react-dom` 19, `lucide-react` 1.49 or later, and (optionally) `next` 16 in the app. It brings `clsx`, `tailwind-merge`, `qrcode.react`, `zod` and `server-only` itself.
@@ -81,7 +81,7 @@ Tailwind names: `bg-bg`, `bg-surface`, `bg-surface-raised`, `bg-surface-sunk`, `
 | `@anchor-nights/kit/tv` | `Stage` (the 1920 by 1080 canvas scaled to the window; pass a special night's `cssVars` as `style`), `computeScale`, `buildFitSteps`, `layoutFits`, `measureLayout` and `useFitStep` (shrink text until a screen fits), `tvText`, `useWakeLock` (keeps the TV awake), `useConnectionHealth` with `ConnectionBanner` (banner after 10 seconds, one reload at 30, never offline or over unsaved work), `useBuildCheck` (picks up a new release when the app says it is safe), `useClockOffset` (server clock offset). |
 | `@anchor-nights/kit/events` | **Server only** (`import 'server-only'`): `createEventsFeed({ app, categorySlug })` with `getFeed()`, the management client (`createManagementClient`, `fetchManagementJson`, `getEventsFeedConfig`), the zod parsers, `createStaleIfErrorCache`, and everything in `events/shared`. |
 | `@anchor-nights/kit/events/shared` | Safe in the browser: the `ScreenFeed` and `ScreenEvent` types, `NIGHT_CATEGORY_SLUGS`, `selectNextOfFormat`, `dropStarted`, `eventLink` and `eventPageLink`, `isAllowedReviewUrl`, `readScreenFeed`, `chooseScreenFeed`, `WHATS_ON_URL`. |
-| `@anchor-nights/kit/events/image-host` | Plain JavaScript, safe for `next.config.ts`: `EVENT_IMAGE_REMOTE_PATTERN`, `isAllowedEventImageUrl`. |
+| `@anchor-nights/kit/events/image-host` | Plain JavaScript, safe for `next.config.ts`: `eventImageRemotePatterns`, `eventImageOrigins`, `isAllowedEventImageUrl`. |
 | `@anchor-nights/kit/events/fixtures` | Made-up management API responses for an app's own tests. |
 | `@anchor-nights/kit/auth` and `auth/*` | Sign-in, invites, roles, the proxy adapter and the migration templates. See Sign-in adoption below. |
 | `@anchor-nights/kit/pairing` and `pairing/*` | TV pairing: the code screen, device cookies, revoke, the `/tv` page shell and resolver interface, and the migration templates. See TV pairing adoption below. |
@@ -107,13 +107,14 @@ The TV's idle loop and end-of-night screen come from the management app's events
 |---|---|
 | `ANCHOR_API_KEY` | The app's own management API key with the `read:events` scope. Required on production builds (`ANCHOR_API_ENV` in `validateBuildEnv` checks it). Without it the feed answers `missing_config` and the screens show their no-events loop. |
 | `ANCHOR_API_BASE_URL` | Optional. Defaults to `https://management.orangejelly.co.uk/api`. |
+| `EVENT_IMAGE_BASE_URLS` | Optional. More places event artwork may come from: comma-separated https folder addresses, such as `https://files.example.com/storage/v1/object/public/pictures/`. The management app's present bucket is always allowed. A malformed entry fails the build. A change needs a redeploy. |
 
 **2. `next.config.ts`**: let the TV load event artwork.
 
 ```ts
-import { EVENT_IMAGE_REMOTE_PATTERN } from '@anchor-nights/kit/events/image-host';
+import { eventImageRemotePatterns } from '@anchor-nights/kit/events/image-host';
 
-images: { remotePatterns: [EVENT_IMAGE_REMOTE_PATTERN] },
+images: { remotePatterns: eventImageRemotePatterns() },
 ```
 
 **3. The feed**, once per app (for example `src/lib/events-feed.ts`):
